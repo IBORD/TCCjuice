@@ -1,0 +1,10 @@
+OWASP Juice Shop — versão utilizada no experimento
+====================================================
+
+Imagem Docker: bkimminich/juice-shop
+Tag usada na subida inicial: v20.3.0
+
+
+Versão: v20.3.0
+Data da subida: 2026-11-04
+Hash da imagem Docker (docker inspect --format '{{.Id}}' juice-shop): 518e0e269e2d149d53b874067b3137e7684cc6ccd0f8cac18ed4942157f9be99
