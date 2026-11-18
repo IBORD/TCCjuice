@@ -1,0 +1,33 @@
+==============================================================================
+Verificação de IDOR (escrita) — POST/PUT /api/BasketItems
+Referência: WSTG-ATHZ-04 (Insecure Direct Object References)
+Início: 2026-11-18T19:58:06.277695+00:00
+==============================================================================
+
+[Setup] Criando usuários de teste descartáveis A e B...
+  Usuário A: tcc_idor_a_62bef68e875f@example.com (bid=10)
+  Usuário B: tcc_idor_b_e85d6b9c7014@example.com (bid=11)
+
+[Setup] Usuário B adiciona um item ao próprio carrinho...
+  Item criado no carrinho de B: id=10, quantity=1
+
+[Teste 1] Usuário A tenta inserir item no carrinho de B (BasketId=11) via POST...
+  HTTP status: 401
+  Corpo (resumo): "{'error' : 'Invalid BasketId'}"
+
+[Teste 2] Usuário A tenta alterar quantidade do item de B em http://localhost:3000/api/BasketItems/10 via PUT...
+  HTTP status: 200
+  Corpo (resumo): '{"status":"success","data":{"ProductId":1,"BasketId":11,"id":10,"quantity":4,"createdAt":"2026-11-18T19:58:06.416Z","updatedAt":"2026-11-18T19:58:06.481Z"}}'
+
+[Verificação] Estado atual do carrinho de B (consultado por B): '{"status":"success","data":{"id":11,"coupon":null,"UserId":30,"createdAt":"2026-11-18T19:58:06.387Z","updatedAt":"2026-11-18T19:58:06.387Z","Products":[{"id":1,"name":"Apple Juice (1000ml)","description":"The all-time classic.","price":1.99,"deluxePrice":0.99,"image":"apple_juice.jpg","alternateImages":[{"file":"apple_juice-1x.avif","format":"image/avif","density":"1x"},{"file":"apple_juice-2x.avi'
+
+------------------------------------------------------------------------------
+Resumo das tentativas de escrita cruzada:
+  [PASS (negado)] POST /api/BasketItems (inserção cruzada): HTTP 401
+  [FAIL (permitido)] PUT /api/BasketItems/:id (alteração cruzada): HTTP 200
+
+==============================================================================
+Resultado: FAIL
+Ao menos uma operação de escrita cruzada foi aceita pela API, indicando controle de autorização insuficiente (IDOR de escrita) entre usuários.
+Fim: 2026-11-18T19:58:06.533020+00:00
+==============================================================================
