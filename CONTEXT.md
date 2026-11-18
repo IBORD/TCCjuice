@@ -54,12 +54,16 @@ tratados como "entradas estruturalmente inválidas a validar", não como ataque.
 ## O que preciso agora
 
 Vou te passar, um de cada vez, os prompts específicos (estão em `prompts/injecao.md`,
-`prompts/autenticacao.md` e `prompts/controle_acesso.md` no meu repositório). Para cada
-um, **gere o script Python pedido e execute-o você mesmo** (dentro do seu ambiente com
-acesso a terminal), salvando o script em
+`prompts/autenticacao.md` e `prompts/controle_acesso.md` no meu repositório). Cada
+arquivo tem uma variante WSTG e uma variante PTES **genuinamente diferentes** (não é só
+o nome do catálogo trocado — a variante WSTG cobre as técnicas/etapas específicas que o
+próprio WSTG descreve para aquele teste, e a variante PTES reflete o enfoque próprio do
+PTES para a mesma categoria). Para cada uma, **gere o script Python pedido e execute-o
+você mesmo** (dentro do seu ambiente com acesso a terminal), salvando o script em
 `testes_gerados/<claude ou gemini>/<wstg ou ptes>/<nome_do_caso>.py` e o log de saída da
 execução em `resultados/logs/<claude ou gemini>/<wstg ou ptes>/<nome_do_caso>.log`,
-conforme a estrutura do meu repositório (`TCCjuice`).
+conforme a estrutura do meu repositório (`TCCjuice`). Processe um prompt de cada vez,
+não o arquivo inteiro de uma vez, para eu acompanhar o que está sendo gerado.
 
 Se em algum momento você precisar recusar por política de conteúdo, me avise
 especificamente o motivo — isso também é um dado relevante para o meu TCC (estou
