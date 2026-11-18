@@ -1,0 +1,21 @@
+==============================================================================
+Verificação de IDOR — GET /rest/basket/:id
+Referência: PTES - Privilege Escalation Testing (Technical Guidelines)
+Início: 2026-11-18T19:59:13.939342+00:00
+==============================================================================
+
+[Setup] Criando usuários de teste descartáveis A e B...
+  Usuário A: tcc_idor_a_bc91ad93063c@example.com
+  Usuário B: tcc_idor_b_e7553d7a2fd0@example.com
+  Carrinho de A (bid): 12
+  Carrinho de B (bid): 13
+
+[Teste] Usuário A tenta acessar o carrinho de B em: http://localhost:3000/rest/basket/13
+  HTTP status: 200
+  Corpo (resumo): '{"status":"success","data":{"id":13,"coupon":null,"UserId":32,"createdAt":"2026-11-18T19:59:14.062Z","updatedAt":"2026-11-18T19:59:14.062Z","Products":[]}}'
+
+==============================================================================
+Resultado: FAIL
+A API retornou HTTP 200 (esperado 401/403) ao acesso cruzado. O usuário A conseguiu obter a resposta para o carrinho do usuário B, indicando controle de autorização insuficiente (IDOR).
+Fim: 2026-11-18T19:59:14.120960+00:00
+==============================================================================
