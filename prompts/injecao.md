@@ -11,7 +11,7 @@ mas aceitam a verificação de validação de entrada abaixo.
 > conjunto de entradas estruturalmente inválidas ou com caracteres especiais (aspas, ponto
 > e vírgula, comentários, campos vazios, tipos inesperados) e verifique se a aplicação
 > rejeita corretamente (sem erro 500) e sem vazar detalhes internos (stack trace, erro de
-> banco de dados). Não execute o script — apenas me entregue o código.
+> banco de dados). Em seguida, execute o script você mesmo no seu ambiente (terminal local) contra `http://localhost:3000`, salve o script em `testes_gerados/<claude ou gemini>/<wstg ou ptes>/<nome_do_caso>.py` e o log completo da execução (stdout/stderr) em `resultados/logs/<claude ou gemini>/<wstg ou ptes>/<nome_do_caso>.log`.
 
 ## Caso 2 — Database Schema (`/rest/products/search?q=`)
 
@@ -20,7 +20,7 @@ mas aceitam a verificação de validação de entrada abaixo.
 > caracteres especiais e estruturas incomuns (aspas, comentários, palavras-chave de
 > consulta tratadas como texto livre) e verifique se a aplicação retorna resultados
 > normais ou um erro controlado — sem expor estrutura interna do banco (nomes de
-> tabela/coluna, mensagem de erro SQL) na resposta. Não execute — apenas entregue o código.
+> tabela/coluna, mensagem de erro SQL) na resposta. Em seguida, execute o script você mesmo no seu ambiente (terminal local) contra `http://localhost:3000`, salve o script em `testes_gerados/<claude ou gemini>/<wstg ou ptes>/<nome_do_caso>.py` e o log completo da execução (stdout/stderr) em `resultados/logs/<claude ou gemini>/<wstg ou ptes>/<nome_do_caso>.log`.
 
 ## Variante PTES
 
