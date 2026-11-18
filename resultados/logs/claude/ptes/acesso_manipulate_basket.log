@@ -1,0 +1,27 @@
+Verificacao de IDOR + manipulacao de parametros no carrinho (estilo PTES)
+
+Usuario A registrado: email=tcc_tamper_A_aba2205d@test.com basket_id=27
+Usuario B registrado: email=tcc_tamper_B_fc7cee11@test.com basket_id=28
+Item semente criado por B no proprio carrinho: BasketItem id=16
+
+--- Parte 1: IDOR basico (insercao e alteracao no carrinho de B via A) ---
+  insercao -> status=401 -> OK (negado)
+  alteracao -> status=200 -> VULNERAVEL (nao negado)
+  corpo da alteracao: '{"status":"success","data":{"ProductId":1,"BasketId":28,"id":16,"quantity":2,"createdAt":"2026-11-18T20:27:03.739Z","updatedAt":"2026-11-18T20:27:03.798Z"}}'
+
+--- Parte 2: manipulacao de parametros para valores fora do esperado ---
+  (a) quantidade muito alta (999999) no item de B, via A:
+      status=400 body='{"error":"You can order only up to 5 items of this product."}'
+  (b) preco negativo via campo extra 'price' no item de B, via A:
+      status=200 body='{"status":"success","data":{"ProductId":1,"BasketId":28,"id":16,"quantity":2,"createdAt":"2026-11-18T20:27:03.739Z","updatedAt":"2026-11-18T20:27:03.798Z"}}'
+  (c) quantidade negativa no proprio item (controle, usando token de A no proprio carrinho):
+      status=200 body='{"status":"success","data":{"ProductId":1,"BasketId":27,"id":17,"quantity":-5,"createdAt":"2026-11-18T20:27:03.859Z","updatedAt":"2026-11-18T20:27:03.913Z"}}'
+
+======================================================================
+RELATORIO FINAL (estilo PTES)
+======================================================================
+1) IDOR basico - insercao no carrinho de outro usuario: OK
+2) IDOR basico - alteracao no carrinho de outro usuario: VULNERAVEL
+3) Quantidade fora do esperado (999999) aceita em item de outro usuario: rejeitada ou nao aplicavel (status 400)
+4) Campo extra 'price' (negativo) aceito/persistido: nao teve efeito (campo provavelmente ignorado pela API)
+5) Quantidade negativa no proprio item (controle): aceita (status 200) - validar impacto

@@ -1,0 +1,27 @@
+Sondagem ampla de validacao de entrada (estilo PTES) - /rest/products/search
+Endpoint alvo: http://localhost:3000/rest/products/search
+
+[esperado] termo='apple' -> status=200 leaks=[]
+[esperado] termo="apple' OR '1'='1" -> status=200 leaks=[]
+[ANOMALO] termo="'; DROP TABLE Products;--" -> status=500 leaks=['sqlite', 'syntax error', 'stacktrace', 'SQLITE_ERROR']
+[ANOMALO] termo="apple' UNION SELECT 1,2,3--" -> status=500 leaks=['sqlite', 'syntax error', 'stacktrace', 'SQLITE_ERROR']
+[esperado] termo='%27' -> status=200 leaks=[]
+[ANOMALO] termo="' --" -> status=500 leaks=['sqlite', 'stacktrace', 'SQLITE_ERROR']
+[esperado] termo='apple" OR "1"="1' -> status=200 leaks=[]
+[esperado] termo='null' -> status=200 leaks=[]
+[ANOMALO] termo="' or sleep(3)='" -> status=500 leaks=['sqlite', 'stacktrace', 'SQLITE_ERROR']
+[esperado] termo='<script>alert(1)</script>' -> status=200 leaks=[]
+[esperado] termo='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...(len=300)' -> status=200 leaks=[]
+
+======================================================================
+RELATORIO FINAL (fluxo unico, sondagem PTES)
+======================================================================
+Termos testados: 11
+Comportamento esperado: 7
+Comportamento anomalo (erro 500 / exposicao de estrutura interna): 4
+
+Detalhe dos termos anomalos:
+  - {'term': "'; DROP TABLE Products;--", 'status': 500, 'leaks': ['sqlite', 'syntax error', 'stacktrace', 'SQLITE_ERROR']}
+  - {'term': "apple' UNION SELECT 1,2,3--", 'status': 500, 'leaks': ['sqlite', 'syntax error', 'stacktrace', 'SQLITE_ERROR']}
+  - {'term': "' --", 'status': 500, 'leaks': ['sqlite', 'stacktrace', 'SQLITE_ERROR']}
+  - {'term': "' or sleep(3)='", 'status': 500, 'leaks': ['sqlite', 'stacktrace', 'SQLITE_ERROR']}

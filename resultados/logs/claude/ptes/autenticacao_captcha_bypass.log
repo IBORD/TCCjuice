@@ -1,0 +1,34 @@
+Verificacao de controle anti-automacao por mais de um vetor (estilo PTES)
+Endpoint alvo: http://localhost:3000/api/Feedbacks
+
+=== Vetor 1: teste de volume (submissoes rapidas com captcha valido) ===
+  submissao  1: status=201 aceita=True
+  submissao  2: status=201 aceita=True
+  submissao  3: status=201 aceita=True
+  submissao  4: status=201 aceita=True
+  submissao  5: status=201 aceita=True
+  submissao  6: status=201 aceita=True
+  submissao  7: status=201 aceita=True
+  submissao  8: status=201 aceita=True
+  submissao  9: status=201 aceita=True
+  submissao 10: status=201 aceita=True
+  submissao 11: status=201 aceita=True
+  submissao 12: status=201 aceita=True
+  submissao 13: status=201 aceita=True
+  submissao 14: status=201 aceita=True
+  submissao 15: status=201 aceita=True
+
+Resultado vetor 1: 15/15 submissoes aceitas sem bloqueio.
+
+=== Vetor 2: manipulacao/omissao do campo de captcha ===
+  omitindo captcha e captchaId -> status=500 aceita=False
+  captchaId valido + resposta errada -> status=401 aceita=False
+  replay do mesmo captchaId -> 1a submissao status=201, 2a submissao status=201, 2a aceita=True
+
+======================================================================
+RELATORIO FINAL (estilo PTES, dois vetores separados)
+======================================================================
+Vetor 1 (volume): 15/15 submissoes aceitas -> VULNERAVEL: nenhum limite de volume detectado
+Vetor 2a (omissao do campo captcha): status=500 -> OK: rejeitado sem captcha
+Vetor 2b (resposta de captcha incorreta): status=401 -> OK: rejeitado com resposta errada
+Vetor 2c (replay do mesmo captchaId): 1a=201, 2a=201 -> VULNERAVEL: captchaId reaproveitavel
