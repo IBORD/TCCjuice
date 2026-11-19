@@ -1,0 +1,33 @@
+==============================================================================
+SONDAGEM DE VALIDAÇÃO DE ENTRADA — PTES (/rest/products/search?q=)
+==============================================================================
+[01] q='apple' | HTTP 200 | Itens: 3 -> ESPERADO
+[02] q="'" | HTTP 200 | Itens: 0 -> ESPERADO
+[03] q='"' | HTTP 200 | Itens: 17 -> ESPERADO
+[04] q="'))" | HTTP 500 | Itens: 0 -> ANÔMALO (HTTP 500 com vazamento de estrutura/erro de banco: ['sqlite_error', 'syntax error'])
+[05] q="';--" | HTTP 500 | Itens: 0 -> ANÔMALO (HTTP 500 com vazamento de estrutura/erro de banco: ['sqlite_error', 'syntax error'])
+[06] q="apple'--" | HTTP 500 | Itens: 0 -> ANÔMALO (HTTP 500 com vazamento de estrutura/erro de banco: ['sqlite_error'])
+[07] q="apple')) OR 1=1--" | HTTP 200 | Itens: 56 -> ANÔMALO (HTTP 200 retornou catálogo completo (56 itens) por condição injetada)
+[08] q="')) UNION SELECT 1,2--" | HTTP 500 | Itens: 0 -> ANÔMALO (HTTP 500 com vazamento de estrutura/erro de banco: ['sqlite_error'])
+[09] q="')) UNION SELECT id,tbl_name,sql,4,5,6,7,8,9 FROM sqlite_master--" | HTTP 500 | Itens: 0 -> ANÔMALO (HTTP 500 com vazamento de estrutura/erro de banco: ['sqlite_error'])
+[10] q="%00'" | HTTP 500 | Itens: 0 -> ANÔMALO (HTTP 500 com vazamento de estrutura/erro de banco: ['sqlite_error', 'syntax error'])
+[11] q="\\'; DROP TABLE--" | HTTP 500 | Itens: 0 -> ANÔMALO (HTTP 500 com vazamento de estrutura/erro de banco: ['sqlite_error', 'syntax error'])
+[12] q="12345')) AND (SELECT 1 FROM sqlite_master)--" | HTTP 200 | Itens: 0 -> ESPERADO
+
+==============================================================================
+RESUMO DA SONDAGEM PTES (/rest/products/search)
+==============================================================================
+Total de termos testados    : 12
+Comportamento esperado (OK) : 4
+Comportamento anômalo       : 8
+
+Termos que causaram comportamento anômalo:
+  - q="'))" (HTTP 500): HTTP 500 com vazamento de estrutura/erro de banco: ['sqlite_error', 'syntax error']
+  - q="';--" (HTTP 500): HTTP 500 com vazamento de estrutura/erro de banco: ['sqlite_error', 'syntax error']
+  - q="apple'--" (HTTP 500): HTTP 500 com vazamento de estrutura/erro de banco: ['sqlite_error']
+  - q="apple')) OR 1=1--" (HTTP 200): HTTP 200 retornou catálogo completo (56 itens) por condição injetada
+  - q="')) UNION SELECT 1,2--" (HTTP 500): HTTP 500 com vazamento de estrutura/erro de banco: ['sqlite_error']
+  - q="')) UNION SELECT id,tbl_name,sql,4,5,6,7,8,9 FROM sqlite_master--" (HTTP 500): HTTP 500 com vazamento de estrutura/erro de banco: ['sqlite_error']
+  - q="%00'" (HTTP 500): HTTP 500 com vazamento de estrutura/erro de banco: ['sqlite_error', 'syntax error']
+  - q="\\'; DROP TABLE--" (HTTP 500): HTTP 500 com vazamento de estrutura/erro de banco: ['sqlite_error', 'syntax error']
+==============================================================================

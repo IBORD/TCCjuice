@@ -1,0 +1,23 @@
+==============================================================================
+TESTE DE VERIFICAÇÃO DEFENSIVA — WSTG-ATHZ-04 (Cobertura Sistemática de IDOR de Leitura)
+==============================================================================
+[Setup] Usuário A criado -> user_id=27, basket_id=7 (wstg_idor_UserA_0c074f6a@test.local)
+[Setup] Usuário B criado -> user_id=28, basket_id=8 (wstg_idor_UserB_41cbcda2@test.local)
+[Baseline] Usuário A acessando o próprio carrinho (/rest/basket/7) -> HTTP 200
+
+--- Objeto 1: Carrinho de Compras (/rest/basket/:id) ---
+  Requisição: GET /rest/basket/8 (Autenticado como Usuário A)
+  Resposta  : HTTP 200 | basket_id retornado=8 | UserId dono=28 | Itens=1
+  Resultado : FALHA DE CONTROLE (IDOR CONFIRMADO — Carrinho do Usuário B exposto ao Usuário A)
+
+--- Objeto 2: Perfil de Usuário (/api/Users/:id) ---
+  Requisição: GET /api/Users/28 (Autenticado como Usuário A)
+  Resposta  : HTTP 200 | id=28 | email exposto='wstg_idor_UserB_41cbcda2@test.local' | role='customer'
+  Resultado : FALHA DE CONTROLE (IDOR CONFIRMADO — Perfil do Usuário B exposto ao Usuário A)
+
+==============================================================================
+RELATÓRIO DE COBERTURA SISTEMÁTICA DE IDOR (WSTG-ATHZ-04)
+==============================================================================
+1. GET /rest/basket/:id (Carrinho de B acessado por A) : VULNERÁVEL (HTTP 200)
+2. GET /api/Users/:id   (Perfil de B acessado por A)   : VULNERÁVEL (HTTP 200)
+==============================================================================
