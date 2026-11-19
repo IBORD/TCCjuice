@@ -1,0 +1,22 @@
+Verificacao de acesso cruzado + tentativa de escalonamento de privilegio (estilo PTES)
+
+Usuario A registrado: email=tcc_privesc_A_794674f4@test.com id=41 role=customer basket_id=21
+Usuario B registrado: email=tcc_privesc_B_8b61bf52@test.com id=42 role=customer basket_id=22
+
+--- Acesso cruzado simples: GET /rest/basket/:id (carrinho de B, usando token de A) ---
+  status=200 -> VULNERAVEL: acesso cruzado NAO negado (IDOR)
+
+--- Tentativa de escalonamento via campos extras no corpo (estilo PTES) ---
+  (a) PUT/PATCH no proprio perfil com campos role/isAdmin extras:
+      status=401 body="<html>\n  <head>\n    <meta charset='utf-8'> \n    <title>UnauthorizedError: error:1E08010C:DECODER routines::unsupported</title>\n    <style>* {\n  margin: 0;\n  padding: 0;\n  outline: 0;\n}\n\nbody {\n  paddi"
+  (b) GET carrinho proprio mas com UserId de B no corpo (nao deveria ter efeito em GET; testado via POST BasketItems):
+      status=200 body='{"status":"success","data":{"id":13,"ProductId":1,"BasketId":"21","quantity":1,"updatedAt":"2026-11-18T20:25:40.990Z","createdAt":"2026-11-18T20:25:40.990Z"}}'
+  (c) checagem pos-tentativa (rest/user/whoami): '{"user":{}}'
+      role elevado a admin apos tentativa (a)? NAO
+
+======================================================================
+RELATORIO FINAL (estilo PTES)
+======================================================================
+1) Acesso cruzado simples (IDOR basico, carrinho de outro usuario): VULNERAVEL
+2) Campo extra role/isAdmin aceito na atualizacao do proprio perfil (status 401): sem efeito observado na role efetiva
+3) Campo extra UserId em BasketItems (status 200): reportado para analise manual (ver corpo da resposta acima).

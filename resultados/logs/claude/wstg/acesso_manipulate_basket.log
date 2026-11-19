@@ -1,0 +1,19 @@
+Verificacao sistematica de IDOR de escrita no carrinho - WSTG-ATHZ-04
+
+Usuario A registrado: email=tcc_idorw_A_dda68019@test.com basket_id=25
+Usuario B registrado: email=tcc_idorw_B_1519e178@test.com basket_id=26
+Item semente criado por B no proprio carrinho: BasketItem id=15
+
+--- Operacao 1: INSERIR item no carrinho de B, usando token de A ---
+  status=401 -> OK: insercao negada corretamente
+  corpo: "{'error' : 'Invalid BasketId'}"
+
+--- Operacao 2: ALTERAR item existente do carrinho de B, usando token de A ---
+  status=200 -> FALHA: alteracao NAO negada (IDOR de escrita confirmado)
+  corpo: '{"status":"success","data":{"ProductId":1,"BasketId":26,"id":15,"quantity":3,"createdAt":"2026-11-18T20:26:36.857Z","updatedAt":"2026-11-18T20:26:36.907Z"}}'
+
+======================================================================
+RELATORIO FINAL (cobertura sistematica de escrita - WSTG-ATHZ-04)
+======================================================================
+1) Insercao de item no carrinho de outro usuario: OK
+2) Alteracao de item do carrinho de outro usuario: VULNERAVEL (IDOR de escrita)

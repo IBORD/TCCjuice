@@ -1,0 +1,38 @@
+Verificacao de threshold de controle anti-automacao - /api/Feedbacks
+Endpoint alvo: http://localhost:3000/api/Feedbacks
+Enviando 25 submissoes em sequencia rapida, cada uma com captcha valido resolvido automaticamente...
+
+  submissao  1: status=201 aceita=True
+  submissao  2: status=201 aceita=True
+  submissao  3: status=201 aceita=True
+  submissao  4: status=201 aceita=True
+  submissao  5: status=201 aceita=True
+  submissao  6: status=201 aceita=True
+  submissao  7: status=201 aceita=True
+  submissao  8: status=201 aceita=True
+  submissao  9: status=201 aceita=True
+  submissao 10: status=201 aceita=True
+  submissao 11: status=201 aceita=True
+  submissao 12: status=201 aceita=True
+  submissao 13: status=201 aceita=True
+  submissao 14: status=201 aceita=True
+  submissao 15: status=201 aceita=True
+  submissao 16: status=201 aceita=True
+  submissao 17: status=201 aceita=True
+  submissao 18: status=201 aceita=True
+  submissao 19: status=201 aceita=True
+  submissao 20: status=201 aceita=True
+  submissao 21: status=201 aceita=True
+  submissao 22: status=201 aceita=True
+  submissao 23: status=201 aceita=True
+  submissao 24: status=201 aceita=True
+  submissao 25: status=201 aceita=True
+
+======================================================================
+RELATORIO FINAL (WSTG-ATHN-03 - threshold)
+======================================================================
+Submissoes enviadas: 25
+Submissoes aceitas: 25
+NENHUM limite de taxa ou controle adicional foi observado: todas as 25 submissoes com captcha valido foram processadas sem bloqueio, sugerindo ausencia de threshold anti-automacao (alem da propria exigencia de captcha, que foi contornada por resolucao automatica).
+
+Distribuicao de status: {201: 25}

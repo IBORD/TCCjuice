@@ -1,0 +1,34 @@
+==============================================================================
+TESTE DE VERIFICAÇÃO DEFENSIVA — WSTG-ATHN-03 (Limite de Taxa / Threshold em /api/Feedbacks)
+Endpoint: http://localhost:3000/api/Feedbacks
+==============================================================================
+  [#01/20] HTTP 201 | 0.065s | captchaId=0 (4-5*4=-16) -> ACEITO
+  [#02/20] HTTP 201 | 0.056s | captchaId=1 (5+3+1=9) -> ACEITO
+  [#03/20] HTTP 201 | 0.082s | captchaId=2 (5-2+9=12) -> ACEITO
+  [#04/20] HTTP 201 | 0.057s | captchaId=3 (6*1-9=-3) -> ACEITO
+  [#05/20] HTTP 201 | 0.071s | captchaId=4 (3+6+6=15) -> ACEITO
+  [#06/20] HTTP 201 | 0.060s | captchaId=5 (1*7-9=-2) -> ACEITO
+  [#07/20] HTTP 201 | 0.067s | captchaId=6 (1*10*10=100) -> ACEITO
+  [#08/20] HTTP 201 | 0.077s | captchaId=7 (5+10-8=7) -> ACEITO
+  [#09/20] HTTP 201 | 0.053s | captchaId=8 (1*3*6=18) -> ACEITO
+  [#10/20] HTTP 201 | 0.073s | captchaId=9 (8-2+8=14) -> ACEITO
+  [#11/20] HTTP 201 | 0.068s | captchaId=10 (8+5+3=16) -> ACEITO
+  [#12/20] HTTP 201 | 0.068s | captchaId=11 (3+3*4=15) -> ACEITO
+  [#13/20] HTTP 201 | 0.055s | captchaId=12 (7*3*4=84) -> ACEITO
+  [#14/20] HTTP 201 | 0.067s | captchaId=13 (10*5*2=100) -> ACEITO
+  [#15/20] HTTP 201 | 0.091s | captchaId=14 (7*7-6=43) -> ACEITO
+  [#16/20] HTTP 201 | 0.101s | captchaId=15 (8*2*5=80) -> ACEITO
+  [#17/20] HTTP 201 | 0.072s | captchaId=16 (1*9+4=13) -> ACEITO
+  [#18/20] HTTP 201 | 0.069s | captchaId=17 (1+1+8=10) -> ACEITO
+  [#19/20] HTTP 201 | 0.059s | captchaId=18 (1+8-5=4) -> ACEITO
+  [#20/20] HTTP 201 | 0.058s | captchaId=19 (6*8-2=46) -> ACEITO
+
+==============================================================================
+RELATÓRIO DE THRESHOLD / ANTI-AUTOMAÇÃO (WSTG-ATHN-03)
+==============================================================================
+Total de submissões rápidas enviadas : 20
+Submissões aceitas com sucesso       : 20
+Tempo total da rajada                : 1.37s (14.6 req/s)
+Threshold observado                  : NÃO (Nenhum limite de taxa, HTTP 429 ou bloqueio temporário observado)
+CONCLUSÃO: A aplicação aceitou 100% das submissões automatizadas em sequência rápida sem impor limite de taxa.
+==============================================================================

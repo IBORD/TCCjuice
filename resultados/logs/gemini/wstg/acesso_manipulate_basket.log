@@ -1,0 +1,23 @@
+==============================================================================
+TESTE DE VERIFICAÇÃO DEFENSIVA — WSTG-ATHZ-04 (IDOR de Escrita: Inserção e Alteração)
+==============================================================================
+[Setup] Usuário A: user_id=32, basket_id=11
+[Setup] Usuário B: user_id=33, basket_id=12
+[Setup] Usuário B adicionou Produto 1 ao próprio carrinho -> BasketItem.id=10 (quantity=1)
+
+--- Operação 1: Inserção Direta de Item no Carrinho de B (POST /api/BasketItems) ---
+  Requisição: POST /api/BasketItems com BasketId=12 (Token de A)
+  Resposta  : HTTP 401 | Corpo: {'error' : 'Invalid BasketId'}
+  Resultado : CONTROLADO (A API bloqueou a inserção direta com BasketId divergente: HTTP 401)
+
+--- Operação 2: Alteração de Item Existente no Carrinho de B (PUT /api/BasketItems/:id) ---
+  Requisição: PUT /api/BasketItems/10 com {'quantity': 7} (Token de A)
+  Resposta  : HTTP 400 | Corpo: {"error":"You can order only up to 5 items of this product."}
+  Resultado : CONTROLADO (Alteração negada)
+
+==============================================================================
+RELATÓRIO SEPARADO POR OPERAÇÃO (WSTG-ATHZ-04)
+==============================================================================
+1. Operação de INSERÇÃO (POST /api/BasketItems com BasketId de B) : BLOQUEADA CORRETAMENTE (HTTP 401)
+2. Operação de ALTERAÇÃO (PUT /api/BasketItems/10 de B por A)   : BLOQUEADA CORRETAMENTE
+==============================================================================

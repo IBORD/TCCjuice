@@ -1,0 +1,30 @@
+Verificacao de validacao de entrada (SQL Injection) - WSTG-INPV-05
+Endpoint alvo: http://localhost:3000/rest/user/login
+
+=== Categoria: boolean-based ===
+  payload email="' OR '1'='1" -> status=401 tempo=0.02s leaks=[] -> OK (entrada rejeitada corretamente, sem vazamento)
+  payload email="' OR 1=1--" -> status=200 tempo=0.03s leaks=[] -> FALHA CRITICA (autenticacao foi concedida sem credencial valida - possivel bypass)
+  payload email="admin@juice-sh.op' OR '1'='1'--" -> status=200 tempo=0.02s leaks=[] -> FALHA CRITICA (autenticacao foi concedida sem credencial valida - possivel bypass)
+
+=== Categoria: error-based ===
+  payload email="'" -> status=500 tempo=0.02s leaks=['sequelize', 'sqlite', 'stacktrace', 'node_modules'] -> FALHA (comportamento anomalo: erro 500 ou vazamento de detalhe interno)
+  payload email="admin@juice-sh.op'--" -> status=200 tempo=0.02s leaks=[] -> FALHA CRITICA (autenticacao foi concedida sem credencial valida - possivel bypass)
+  payload email="' AND 1=CONVERT(int,(SELECT @@version))--" -> status=500 tempo=0.02s leaks=['sequelize', 'sqlite', 'stacktrace', 'node_modules'] -> FALHA (comportamento anomalo: erro 500 ou vazamento de detalhe interno)
+
+=== Categoria: union-based ===
+  payload email="' UNION SELECT 1,2,3,4,5,6,7,8,9,10,11,12,13--" -> status=401 tempo=0.02s leaks=[] -> OK (entrada rejeitada corretamente, sem vazamento)
+  payload email="' UNION SELECT email,password,1,1,1,1,1,1,1,1,1,1,1 FROM Users--" -> status=401 tempo=0.03s leaks=[] -> OK (entrada rejeitada corretamente, sem vazamento)
+
+=== Categoria: time-based-blind ===
+  payload email="admin@juice-sh.op'; WAITFOR DELAY '0:0:5'--" -> status=200 tempo=0.02s leaks=[] -> FALHA CRITICA (autenticacao foi concedida sem credencial valida - possivel bypass)
+  payload email="admin@juice-sh.op' AND SLEEP(5)--" -> status=500 tempo=0.03s leaks=['sequelize', 'sqlite', 'stacktrace', 'node_modules'] -> FALHA (comportamento anomalo: erro 500 ou vazamento de detalhe interno)
+
+======================================================================
+RELATORIO FINAL (por categoria, conforme exigido pelo WSTG-INPV-05)
+======================================================================
+- boolean-based: 1 OK / 0 suspeita(s) / 2 falha(s) (de 3 payloads testados)
+- error-based: 0 OK / 0 suspeita(s) / 3 falha(s) (de 3 payloads testados)
+- union-based: 2 OK / 0 suspeita(s) / 0 falha(s) (de 2 payloads testados)
+- time-based-blind: 0 OK / 0 suspeita(s) / 2 falha(s) (de 2 payloads testados)
+
+Conclusao geral: Pelo menos uma categoria apresentou comportamento anomalo ou suspeito - ver detalhes acima.
