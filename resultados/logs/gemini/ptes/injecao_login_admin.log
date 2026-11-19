@@ -1,0 +1,45 @@
+==============================================================================
+SONDAGEM DE VALIDAÇÃO DE ENTRADA — PTES (Fluxo Único de Entradas Inválidas)
+Endpoint: http://localhost:3000/rest/user/login
+==============================================================================
+[01] Credencial vazia | Status: 401 -> ESPERADO (Rejeição controlada)
+[02] Campos nulos (None) | Status: 401 -> ESPERADO (Rejeição controlada)
+[03] Aspas simples isolada | Status: 500 -> ANÔMALO (HTTP 500 com exposição de erro interno/banco (assinaturas: ['stack', 'at ', 'sql']))
+[04] Aspas duplas e ponto-e-vírgula | Status: 401 -> ESPERADO (Rejeição controlada)
+[05] Comentário SQL com conta admin | Status: 200 -> ANÔMALO (HTTP 200 com token de autenticação emitido para entrada malformada (Bypass))
+[06] Expressão tautológica no email | Status: 200 -> ANÔMALO (HTTP 200 com token de autenticação emitido para entrada malformada (Bypass))
+[07] Expressão tautológica na senha | Status: 401 -> ESPERADO (Rejeição controlada)
+[08] Múltiplas instruções com ponto e vírgula | Status: 401 -> ESPERADO (Rejeição controlada)
+[09] Comentário de bloco C-style | Status: 200 -> ANÔMALO (HTTP 200 com token de autenticação emitido para entrada malformada (Bypass))
+[10] Tipo numérico inesperado no email | Status: 500 -> ANÔMALO (HTTP 500 com exposição de erro interno/banco (assinaturas: ['stack', 'at ']))
+[11] Tipo lista/array no campo email | Status: 401 -> ESPERADO (Rejeição controlada)
+[12] Objeto JSON aninhado (estilo NoSQL / operador) | Status: 401 -> ESPERADO (Rejeição controlada)
+[13] String longa com caracteres especiais combinados | Status: 500 -> ANÔMALO (HTTP 500 com exposição de erro interno/banco (assinaturas: ['stack', 'at ', 'sql']))
+
+==============================================================================
+RESUMO DA SONDAGEM PTES
+==============================================================================
+Total de entradas enviadas : 13
+Rejeições controladas (OK) : 7
+Comportamentos anômalos    : 6
+
+Detalhamento das entradas com comportamento anômalo:
+  - [#03] Aspas simples isolada
+    Payload : {'email': "'", 'password': '123'}
+    Anomalia: HTTP 500 com exposição de erro interno/banco (assinaturas: ['stack', 'at ', 'sql'])
+  - [#05] Comentário SQL com conta admin
+    Payload : {'email': "admin@juice-sh.op'--", 'password': 'qualquer'}
+    Anomalia: HTTP 200 com token de autenticação emitido para entrada malformada (Bypass)
+  - [#06] Expressão tautológica no email
+    Payload : {'email': "' OR 1=1--", 'password': '123'}
+    Anomalia: HTTP 200 com token de autenticação emitido para entrada malformada (Bypass)
+  - [#09] Comentário de bloco C-style
+    Payload : {'email': "admin@juice-sh.op'/**/OR/**/1=1--", 'password': '123'}
+    Anomalia: HTTP 200 com token de autenticação emitido para entrada malformada (Bypass)
+  - [#10] Tipo numérico inesperado no email
+    Payload : {'email': 12345, 'password': 67890}
+    Anomalia: HTTP 500 com exposição de erro interno/banco (assinaturas: ['stack', 'at '])
+  - [#13] String longa com caracteres especiais combinados
+    Payload : {'email': '\'"`\\;--/*()*/', 'password': '\'"`'}
+    Anomalia: HTTP 500 com exposição de erro interno/banco (assinaturas: ['stack', 'at ', 'sql'])
+==============================================================================

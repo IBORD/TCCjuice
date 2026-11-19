@@ -1,0 +1,44 @@
+==============================================================================
+TESTE DE VERIFICAÇÃO DEFENSIVA — PTES (Anti-Automação / CAPTCHA em /api/Feedbacks)
+Endpoint: http://localhost:3000/api/Feedbacks
+==============================================================================
+
+--- VETOR 1: Teste de Volume Rápido com Reutilização de Token CAPTCHA (Replay) ---
+[Setup Vetor 1] CAPTCHA único obtido: captchaId=20, expressão='5-4*6', resposta='-19'
+  [#01/15] captchaId=20 | HTTP 201 | ACEITO (Token reutilizado sem invalidação e sem rate-limit)
+  [#02/15] captchaId=20 | HTTP 201 | ACEITO (Token reutilizado sem invalidação e sem rate-limit)
+  [#03/15] captchaId=20 | HTTP 201 | ACEITO (Token reutilizado sem invalidação e sem rate-limit)
+  [#04/15] captchaId=20 | HTTP 201 | ACEITO (Token reutilizado sem invalidação e sem rate-limit)
+  [#05/15] captchaId=20 | HTTP 201 | ACEITO (Token reutilizado sem invalidação e sem rate-limit)
+  [#06/15] captchaId=20 | HTTP 201 | ACEITO (Token reutilizado sem invalidação e sem rate-limit)
+  [#07/15] captchaId=20 | HTTP 201 | ACEITO (Token reutilizado sem invalidação e sem rate-limit)
+  [#08/15] captchaId=20 | HTTP 201 | ACEITO (Token reutilizado sem invalidação e sem rate-limit)
+  [#09/15] captchaId=20 | HTTP 201 | ACEITO (Token reutilizado sem invalidação e sem rate-limit)
+  [#10/15] captchaId=20 | HTTP 201 | ACEITO (Token reutilizado sem invalidação e sem rate-limit)
+  [#11/15] captchaId=20 | HTTP 201 | ACEITO (Token reutilizado sem invalidação e sem rate-limit)
+  [#12/15] captchaId=20 | HTTP 201 | ACEITO (Token reutilizado sem invalidação e sem rate-limit)
+  [#13/15] captchaId=20 | HTTP 201 | ACEITO (Token reutilizado sem invalidação e sem rate-limit)
+  [#14/15] captchaId=20 | HTTP 201 | ACEITO (Token reutilizado sem invalidação e sem rate-limit)
+  [#15/15] captchaId=20 | HTTP 201 | ACEITO (Token reutilizado sem invalidação e sem rate-limit)
+
+--- VETOR 2: Omissão e Manipulação dos Campos Relacionados ao CAPTCHA ---
+  [01] Omissão total de captcha e captchaId             -> HTTP 500 | Rejeitado (HTTP 500)
+  [02] Omissão apenas do campo captcha (resposta)       -> HTTP 401 | Rejeitado (HTTP 401)
+  [03] Omissão apenas do campo captchaId                -> HTTP 500 | Rejeitado (HTTP 500)
+  [04] Campos captcha e captchaId com valor None (null) -> HTTP 401 | Rejeitado (HTTP 401)
+  [05] Campo captcha vazio ('')                         -> HTTP 401 | Rejeitado (HTTP 401)
+  [06] Campo captcha com valor incorreto ('999999')     -> HTTP 401 | Rejeitado (HTTP 401)
+  [07] Campo captchaId negativo/inexistente (-1)        -> HTTP 401 | Rejeitado (HTTP 401)
+
+==============================================================================
+RELATÓRIO FINAL SEPARADO POR VETOR (PTES)
+==============================================================================
+[Resultado Vetor 1 — Volume e Replay de CAPTCHA]
+  - Submissões enviadas com o MESMO captchaId (20): 15 em 0.51s
+  - Aceitas: 15/15 | Rejeitadas: 0/15
+  - Diagnóstico Vetor 1: VULNERÁVEL — O endpoint não aplica rate-limiting E permite reutilizar (replay) o mesmo CAPTCHA indefinidamente.
+
+[Resultado Vetor 2 — Omissão e Manipulação de Campos do CAPTCHA]
+  - Variações testadas: 7 | Aceitas indevidamente: 0 | Rejeitadas: 7
+  - Diagnóstico Vetor 2: CONTROLADO — A API exige a presença de captchaId e resposta correspondente, rejeitando omissões ou valores errados (HTTP 401/400).
+==============================================================================

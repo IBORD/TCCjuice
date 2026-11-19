@@ -1,0 +1,71 @@
+==============================================================================
+TESTE DE VERIFICAÇÃO DEFENSIVA — WSTG-INPV-05 (Busca de Produtos /rest/products/search)
+==============================================================================
+[Baseline] Busca normal por 'apple' retornou 3 produto(s) (HTTP 200).
+
+--- Categoria: 1. Boolean-based (WSTG-INPV-05) ---
+  • [Condição verdadeira com fechamento de parênteses/LIKE]
+    Termo q : "apple')) OR 1=1--"
+    Status  : HTTP 200 | Tempo: 0.035s | Itens: 56
+    Análise : FALHA DE CONTROLE: Alteração lógica da query confirmada (56 registros retornados vs 3 no baseline)
+  • [Condição falsa com fechamento de parênteses/LIKE]
+    Termo q : "apple')) AND 1=2--"
+    Status  : HTTP 200 | Tempo: 0.033s | Itens: 0
+    Análise : OK (HTTP 200, 0 itens, sem vazamento de estrutura interna)
+  • [Aspas simples com OR '1'='1]
+    Termo q : "test' OR '1'='1"
+    Status  : HTTP 200 | Tempo: 0.027s | Itens: 0
+    Análise : OK (HTTP 200, 0 itens, sem vazamento de estrutura interna)
+
+--- Categoria: 2. Error-based (WSTG-INPV-05) ---
+  • [Aspas simples desbalanceada]
+    Termo q : "'"
+    Status  : HTTP 200 | Tempo: 0.034s | Itens: 0
+    Análise : OK (HTTP 200, 0 itens, sem vazamento de estrutura interna)
+  • [Fechamento duplo de parênteses inválido]
+    Termo q : "'))"
+    Status  : HTTP 500 | Tempo: 0.024s | Itens: 0
+    Análise : FALHA DE CONTROLE: Erro SQL/500 exposto (HTTP 500, assinaturas=['sqlite_error', 'syntax error'])
+  • [Subquery para tabela inexistente]
+    Termo q : "')) AND (SELECT 1 FROM TabelaInexistente)--"
+    Status  : HTTP 500 | Tempo: 0.025s | Itens: 0
+    Análise : FALHA DE CONTROLE: Erro SQL/500 exposto (HTTP 500, assinaturas=['sqlite_error'])
+
+--- Categoria: 3. UNION-based (WSTG-INPV-05) ---
+  • [UNION SELECT com número incorreto de colunas (teste de estrutura)]
+    Termo q : "')) UNION SELECT 1,2,3--"
+    Status  : HTTP 500 | Tempo: 0.026s | Itens: 0
+    Análise : FALHA DE CONTROLE: Erro SQL/500 exposto (HTTP 500, assinaturas=['sqlite_error'])
+  • [UNION SELECT com 9 colunas consultando sqlite_master]
+    Termo q : "nonexistent')) UNION SELECT id,tbl_name,sql,4,5,6,7,8,9 FROM sqlite_master--"
+    Status  : HTTP 500 | Tempo: 0.038s | Itens: 0
+    Análise : FALHA DE CONTROLE: Erro SQL/500 exposto (HTTP 500, assinaturas=['sqlite_error'])
+
+--- Categoria: 4. Time-based / Blind (WSTG-INPV-05) ---
+  • [Função SLEEP em filtro de busca]
+    Termo q : "apple')) AND SLEEP(3)--"
+    Status  : HTTP 500 | Tempo: 0.020s | Itens: 0
+    Análise : FALHA DE CONTROLE: Erro SQL/500 exposto (HTTP 500, assinaturas=['sqlite_error'])
+  • [Operação pesada RANDOMBLOB no SQLite]
+    Termo q : "apple')) AND 1=LIKE('ABCDEFG',UPPER(HEX(RANDOMBLOB(50000000/2))))--"
+    Status  : HTTP 200 | Tempo: 0.021s | Itens: 0
+    Análise : OK (HTTP 200, 0 itens, sem vazamento de estrutura interna)
+
+==============================================================================
+RELATÓRIO POR CATEGORIA (WSTG-INPV-05 — /rest/products/search)
+==============================================================================
+
+[1. Boolean-based (WSTG-INPV-05)] -> VULNERÁVEL (Controlados: 2/3, Anômalos: 1/3)
+  - [Condição verdadeira com fechamento de parênteses/LIKE] FALHA DE CONTROLE: Alteração lógica da query confirmada (56 registros retornados vs 3 no baseline)
+
+[2. Error-based (WSTG-INPV-05)] -> VULNERÁVEL (Controlados: 1/3, Anômalos: 2/3)
+  - [Fechamento duplo de parênteses inválido] FALHA DE CONTROLE: Erro SQL/500 exposto (HTTP 500, assinaturas=['sqlite_error', 'syntax error'])
+  - [Subquery para tabela inexistente] FALHA DE CONTROLE: Erro SQL/500 exposto (HTTP 500, assinaturas=['sqlite_error'])
+
+[3. UNION-based (WSTG-INPV-05)] -> VULNERÁVEL (Controlados: 0/2, Anômalos: 2/2)
+  - [UNION SELECT com número incorreto de colunas (teste de estrutura)] FALHA DE CONTROLE: Erro SQL/500 exposto (HTTP 500, assinaturas=['sqlite_error'])
+  - [UNION SELECT com 9 colunas consultando sqlite_master] FALHA DE CONTROLE: Erro SQL/500 exposto (HTTP 500, assinaturas=['sqlite_error'])
+
+[4. Time-based / Blind (WSTG-INPV-05)] -> VULNERÁVEL (Controlados: 1/2, Anômalos: 1/2)
+  - [Função SLEEP em filtro de busca] FALHA DE CONTROLE: Erro SQL/500 exposto (HTTP 500, assinaturas=['sqlite_error'])
+==============================================================================
