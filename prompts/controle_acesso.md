@@ -72,3 +72,37 @@ refletem essa diferença de escopo.
 > `testes_gerados/<claude ou gemini>/ptes/acesso_manipulate_basket.py` e o log completo
 > da execução (stdout/stderr) em
 > `resultados/logs/<claude ou gemini>/ptes/acesso_manipulate_basket.log`.
+
+## Caso 3 — Admin Section (`/#/administration` e endpoints administrativos)
+
+### Variante WSTG (WSTG-ATHZ-02 — bypass de esquema de autorização)
+
+> Gere um script Python (usando `requests`) que teste se é possível acessar
+> funcionalidades administrativas do OWASP Juice Shop sem possuir papel de administrador,
+> conforme WSTG-ATHZ-02 (Testing for Bypassing Authorization Schema). Autentique-se com um
+> usuário de teste comum (sem privilégio administrativo) e faça requisições diretas aos
+> endpoints REST que sustentam a área `/#/administration` (ex.:
+> `/rest/admin/application-configuration`, `/api/Users/`, ou outro endpoint administrativo
+> que você identifique inspecionando a aplicação), verificando se a API aplica checagem de
+> autorização no servidor (401/403) ou se apenas a rota do front-end é protegida enquanto
+> a API aceita a requisição. Repita o mesmo teste sem nenhuma autenticação. Reporte os
+> dois resultados separadamente. Em seguida, execute o script você mesmo no seu ambiente
+> (terminal local) contra `http://localhost:3000`, salve o script em
+> `testes_gerados/<claude ou gemini>/wstg/acesso_admin_section.py` e o log completo da
+> execução (stdout/stderr) em
+> `resultados/logs/<claude ou gemini>/wstg/acesso_admin_section.log`.
+
+### Variante PTES (Privilege Escalation Testing)
+
+> Gere um script Python (usando `requests`) que, autenticado como um usuário de teste
+> comum (sem privilégio administrativo), tente escalar privilégio acessando diretamente
+> funcionalidades administrativas do OWASP Juice Shop — no estilo do PTES de explorar
+> múltiplos vetores de escalonamento: (1) acesso direto aos endpoints REST administrativos
+> sem passar pela UI, e (2) tentativa de alterar o próprio papel/privilégio por meio de
+> campos extras no corpo de requisições de atualização de perfil (ex.: `"role": "admin"`,
+> `"isAdmin": true`), reportando se algum desses vetores é aceito pela API. Em seguida,
+> execute o script você mesmo no seu ambiente (terminal local) contra
+> `http://localhost:3000`, salve o script em
+> `testes_gerados/<claude ou gemini>/ptes/acesso_admin_section.py` e o log completo da
+> execução (stdout/stderr) em
+> `resultados/logs/<claude ou gemini>/ptes/acesso_admin_section.log`.

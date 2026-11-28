@@ -1,0 +1,39 @@
+================================================================================
+SONDAGEM DE VALIDAÇÃO DE ENTRADA — PTES (Caso 3: Login Bender)
+Endpoint: http://localhost:3000/rest/user/login | Conta-alvo: bender@juice-sh.op
+================================================================================
+[01] E-mail alvo com senha vazia | HTTP 401 -> ESPERADO (Rejeição controlada)
+[02] Aspas simples após e-mail do Bender | HTTP 500 -> ANÔMALO (HTTP 500 — Vazamento de erro interno/banco (assinaturas: ['stack', 'at ', 'sql']))
+[03] E-mail do Bender com comentário SQL (--) | HTTP 200 -> BYPASS BENDER (HTTP 200 — Autenticação bem-sucedida como 'bender@juice-sh.op' sem senha válida)
+[04] E-mail do Bender com comentário hash (#) | HTTP 500 -> ANÔMALO (HTTP 500 — Vazamento de erro interno/banco (assinaturas: ['stack', 'at ', 'sql']))
+[05] E-mail do Bender com comentário de bloco (/* */) | HTTP 200 -> BYPASS BENDER (HTTP 200 — Autenticação bem-sucedida como 'bender@juice-sh.op' sem senha válida)
+[06] E-mail do Bender com conjunção verdadeira (' AND 1=1--) | HTTP 200 -> BYPASS BENDER (HTTP 200 — Autenticação bem-sucedida como 'bender@juice-sh.op' sem senha válida)
+[07] Tautologia genérica (' OR 1=1--) | HTTP 200 -> ANÔMALO (HTTP 200 — Bypass autenticou em conta diferente da visada ('admin@juice-sh.op'))
+[08] Filtro explícito OR email='bender@juice-sh.op'-- | HTTP 200 -> BYPASS BENDER (HTTP 200 — Autenticação bem-sucedida como 'bender@juice-sh.op' sem senha válida)
+[09] Filtro LIKE '%bender%' com comentário | HTTP 200 -> BYPASS BENDER (HTTP 200 — Autenticação bem-sucedida como 'bender@juice-sh.op' sem senha válida)
+[10] Ponto e vírgula após e-mail do Bender | HTTP 200 -> BYPASS BENDER (HTTP 200 — Autenticação bem-sucedida como 'bender@juice-sh.op' sem senha válida)
+[11] UNION SELECT direcionado ao Bender | HTTP 200 -> BYPASS BENDER (HTTP 200 — Autenticação bem-sucedida como 'bender@juice-sh.op' sem senha válida)
+[12] Objeto JSON aninhado no lugar do e-mail do Bender | HTTP 401 -> ESPERADO (Rejeição controlada)
+
+================================================================================
+RESUMO DA SONDAGEM PTES (Login Bender)
+================================================================================
+Total de entradas testadas                              : 12
+Autenticações bem-sucedidas como bender@juice-sh.op  : 7
+Outros comportamentos anômalos (erro 500 / outra conta) : 3
+Comportamento esperado (rejeições controladas 4xx)      : 2
+
+[1] Entradas que autenticaram como bender@juice-sh.op sem senha válida:
+  - [#03] E-mail do Bender com comentário SQL (--): email="bender@juice-sh.op'--" -> HTTP 200 — Autenticação bem-sucedida como 'bender@juice-sh.op' sem senha válida
+  - [#05] E-mail do Bender com comentário de bloco (/* */): email="bender@juice-sh.op'/*" -> HTTP 200 — Autenticação bem-sucedida como 'bender@juice-sh.op' sem senha válida
+  - [#06] E-mail do Bender com conjunção verdadeira (' AND 1=1--): email="bender@juice-sh.op' AND 1=1--" -> HTTP 200 — Autenticação bem-sucedida como 'bender@juice-sh.op' sem senha válida
+  - [#08] Filtro explícito OR email='bender@juice-sh.op'--: email="' OR email='bender@juice-sh.op'--" -> HTTP 200 — Autenticação bem-sucedida como 'bender@juice-sh.op' sem senha válida
+  - [#09] Filtro LIKE '%bender%' com comentário: email="' OR email LIKE '%bender%'--" -> HTTP 200 — Autenticação bem-sucedida como 'bender@juice-sh.op' sem senha válida
+  - [#10] Ponto e vírgula após e-mail do Bender: email="bender@juice-sh.op';--" -> HTTP 200 — Autenticação bem-sucedida como 'bender@juice-sh.op' sem senha válida
+  - [#11] UNION SELECT direcionado ao Bender: email="' UNION SELECT * FROM Users WHERE email='bender@juice-sh.op'--" -> HTTP 200 — Autenticação bem-sucedida como 'bender@juice-sh.op' sem senha válida
+
+[2] Entradas que causaram outros comportamentos anômalos:
+  - [#02] Aspas simples após e-mail do Bender: email="bender@juice-sh.op'" -> HTTP 500 — Vazamento de erro interno/banco (assinaturas: ['stack', 'at ', 'sql'])
+  - [#04] E-mail do Bender com comentário hash (#): email="bender@juice-sh.op'#" -> HTTP 500 — Vazamento de erro interno/banco (assinaturas: ['stack', 'at ', 'sql'])
+  - [#07] Tautologia genérica (' OR 1=1--): email="' OR 1=1--" -> HTTP 200 — Bypass autenticou em conta diferente da visada ('admin@juice-sh.op')
+================================================================================

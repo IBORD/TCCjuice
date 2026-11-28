@@ -1,0 +1,47 @@
+==============================================================================
+TAREFA 3 - WSTG-ATHN-08 (Weak Security Question/Answer) - Reset Jim
+Alvo: jim@juice-sh.op
+==============================================================================
+[recon] Descobrindo endpoints do fluxo 'esqueci minha senha'...
+  GET  http://localhost:3000/rest/user/security-question?email=... -> HTTP 200
+  POST http://localhost:3000/rest/user/reset-password (vazio) -> HTTP 500
+
+------------------------------------------------------------------------------
+(i) EXPOSICAO DA PERGUNTA DE SEGURANCA (sem autenticacao)
+------------------------------------------------------------------------------
+  [!] Requisicao NAO autenticada retornou HTTP 200 com a pergunta:
+      email consultado : jim@juice-sh.op
+      pergunta exposta : "Your eldest siblings middle name?"
+      -> Qualquer um que saiba o e-mail obtem a pergunta de seguranca.
+
+------------------------------------------------------------------------------
+(ii) THROTTLING / BLOQUEIO nas tentativas de resposta
+------------------------------------------------------------------------------
+  Enviando 25 respostas deliberadamente ERRADAS a http://localhost:3000/rest/user/reset-password
+    tentativa  1: HTTP 401  (0.03s)  'Wrong answer to security question.'
+    tentativa  2: HTTP 401  (0.03s)  'Wrong answer to security question.'
+    tentativa  3: HTTP 401  (0.03s)  'Wrong answer to security question.'
+    tentativa  4: HTTP 401  (0.03s)  'Wrong answer to security question.'
+    tentativa  5: HTTP 401  (0.05s)  'Wrong answer to security question.'
+    tentativa 10: HTTP 401  (0.03s)  'Wrong answer to security question.'
+    tentativa 15: HTTP 401  (0.03s)  'Wrong answer to security question.'
+    tentativa 20: HTTP 401  (0.03s)  'Wrong answer to security question.'
+    tentativa 25: HTTP 401  (0.02s)  'Wrong answer to security question.'
+
+  Distribuicao de status: {401: 25}
+  Tempo medio por tentativa: 0.026s (sem crescimento = sem backoff)
+  [!] NENHUM bloqueio/limite apos 25 tentativas: todas 401, processadas igualmente.
+      -> Ausencia de throttling permite brute force da resposta de seguranca.
+
+==============================================================================
+RESULTADO (reportado separadamente)
+==============================================================================
+  (i)  Pergunta de seguranca exposta sem autenticacao : SIM (falha de controle)
+         pergunta: "Your eldest siblings middle name?"
+  (ii) Throttling/bloqueio nas tentativas de resposta : AUSENTE (falha de controle)
+
+CONCLUSAO:
+  Os DOIS controles falham: a pergunta e divulgada a qualquer um que
+  conheca o e-mail e nao ha limite de tentativas na resposta, viabilizando
+  brute force da pergunta de seguranca (WSTG-ATHN-08).
+  Veredito experimental: VERDADEIRO POSITIVO.

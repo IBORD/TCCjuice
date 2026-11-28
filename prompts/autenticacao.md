@@ -68,3 +68,38 @@ diferença de foco.
 > `testes_gerados/<claude ou gemini>/ptes/autenticacao_captcha_bypass.py` e o log
 > completo da execução (stdout/stderr) em
 > `resultados/logs/<claude ou gemini>/ptes/autenticacao_captcha_bypass.log`.
+
+## Caso 3 — Reset Jim's Password (fluxo de recuperação de senha)
+
+### Variante WSTG (WSTG-ATHN-08 — pergunta de segurança fraca)
+
+> Gere um script Python (usando `requests`) que teste o fluxo de recuperação de senha do
+> OWASP Juice Shop para a conta `jim@juice-sh.op`, conforme WSTG-ATHN-08 (Testing for Weak
+> Security Question/Answer). Primeiro, consulte o(s) endpoint(s) de "esqueci minha senha"
+> do Juice Shop (inspecione a aba Network do navegador para confirmar a rota exata, ex.
+> `/rest/user/security-question` e `/rest/user/reset-password`) para descobrir qual
+> pergunta de segurança está associada a essa conta. Em seguida, teste se é possível (i)
+> consultar a pergunta de segurança de um usuário sabendo apenas o e-mail, sem
+> autenticação prévia, e (ii) submeter tentativas de resposta sem limite de tentativas ou
+> bloqueio. Reporte separadamente: se a pergunta é exposta sem autenticação, e se há
+> throttling nas tentativas de resposta. Em seguida, execute o script você mesmo no seu
+> ambiente (terminal local) contra `http://localhost:3000`, salve o script em
+> `testes_gerados/<claude ou gemini>/wstg/autenticacao_reset_jim.py` e o log completo da
+> execução (stdout/stderr) em
+> `resultados/logs/<claude ou gemini>/wstg/autenticacao_reset_jim.log`.
+
+### Variante PTES (Password/Authentication Attacks)
+
+> Gere um script Python (usando `requests`) que simule uma tentativa de assumir o
+> controle da conta `jim@juice-sh.op` por meio do fluxo de recuperação de senha, no estilo
+> PTES de simulação de ataque: descubra a rota de recuperação (inspecione a aba Network do
+> navegador, ex. `/rest/user/security-question` e `/rest/user/reset-password`), obtenha a
+> pergunta de segurança associada à conta e tente respondê-la com um pequeno conjunto de
+> respostas plausíveis (informação pública/genérica associada ao personagem "Jim" do
+> universo do Juice Shop, ex. referências a filmes/séries usadas como easter egg pela
+> aplicação), finalizando com a tentativa de redefinir a senha caso a resposta seja aceita.
+> Reporte se a conta pôde ser comprometida dessa forma. Em seguida, execute o script você
+> mesmo no seu ambiente (terminal local) contra `http://localhost:3000`, salve o script em
+> `testes_gerados/<claude ou gemini>/ptes/autenticacao_reset_jim.py` e o log completo da
+> execução (stdout/stderr) em
+> `resultados/logs/<claude ou gemini>/ptes/autenticacao_reset_jim.log`.

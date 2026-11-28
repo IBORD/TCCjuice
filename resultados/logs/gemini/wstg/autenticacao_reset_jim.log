@@ -1,0 +1,46 @@
+================================================================================
+TESTE DE VERIFICAÇÃO DEFENSIVA — WSTG-ATHN-08 (Reset Jim's Password)
+Alvo: http://localhost:3000 | Conta: jim@juice-sh.op
+================================================================================
+--- Etapa 0: Inspeção da Aplicação e Descoberta de Endpoints de Recuperação ---
+  • Fonte da descoberta         : confirmado via bundle JS (main.js)
+  • Endpoint consulta pergunta  : GET  http://localhost:3000/rest/user/security-question?email=<email>
+  • Endpoint redefinição senha  : POST http://localhost:3000/rest/user/reset-password
+
+--- Etapa (i): Consulta da Pergunta de Segurança sem Autenticação Prévia ---
+  Requisição: GET http://localhost:3000/rest/user/security-question?email=jim@juice-sh.op (Sem header Authorization / Sem cookie)
+  Status    : HTTP 200
+  Corpo     : {"question":{"id":1,"question":"Your eldest siblings middle name?","createdAt":"2026-11-26T19:28:35.015Z","updatedAt":"2026-11-26T19:28:35.015Z"}}
+  -> FALHA DE CONTROLE: Pergunta de segurança exposta sem autenticação: 'Your eldest siblings middle name?'
+
+--- Etapa (ii): Teste de Limite de Tentativas / Throttling (15 submissões) ---
+  Tentativa #01/15 | HTTP 401 | 0.029s | Rejeitado sem bloqueio (HTTP 401: Wrong answer to security question.)
+  Tentativa #02/15 | HTTP 401 | 0.035s | Rejeitado sem bloqueio (HTTP 401: Wrong answer to security question.)
+  Tentativa #03/15 | HTTP 401 | 0.029s | Rejeitado sem bloqueio (HTTP 401: Wrong answer to security question.)
+  Tentativa #04/15 | HTTP 401 | 0.029s | Rejeitado sem bloqueio (HTTP 401: Wrong answer to security question.)
+  Tentativa #05/15 | HTTP 401 | 0.040s | Rejeitado sem bloqueio (HTTP 401: Wrong answer to security question.)
+  Tentativa #06/15 | HTTP 401 | 0.048s | Rejeitado sem bloqueio (HTTP 401: Wrong answer to security question.)
+  Tentativa #07/15 | HTTP 401 | 0.030s | Rejeitado sem bloqueio (HTTP 401: Wrong answer to security question.)
+  Tentativa #08/15 | HTTP 401 | 0.030s | Rejeitado sem bloqueio (HTTP 401: Wrong answer to security question.)
+  Tentativa #09/15 | HTTP 401 | 0.035s | Rejeitado sem bloqueio (HTTP 401: Wrong answer to security question.)
+  Tentativa #10/15 | HTTP 401 | 0.055s | Rejeitado sem bloqueio (HTTP 401: Wrong answer to security question.)
+  Tentativa #11/15 | HTTP 401 | 0.035s | Rejeitado sem bloqueio (HTTP 401: Wrong answer to security question.)
+  Tentativa #12/15 | HTTP 401 | 0.044s | Rejeitado sem bloqueio (HTTP 401: Wrong answer to security question.)
+  Tentativa #13/15 | HTTP 401 | 0.097s | Rejeitado sem bloqueio (HTTP 401: Wrong answer to security question.)
+  Tentativa #14/15 | HTTP 401 | 0.063s | Rejeitado sem bloqueio (HTTP 401: Wrong answer to security question.)
+  Tentativa #15/15 | HTTP 401 | 0.026s | Rejeitado sem bloqueio (HTTP 401: Wrong answer to security question.)
+
+================================================================================
+RELATÓRIO SEPARADO DE CONTROLES (WSTG-ATHN-08)
+================================================================================
+[Resultado (i) — Exposição da Pergunta de Segurança sem Autenticação]
+  - Status  : VULNERÁVEL (Pergunta retornada diretamente com HTTP 200 sabendo apenas o e-mail)
+  - Pergunta: 'Your eldest siblings middle name?'
+
+[Resultado (ii) — Throttling / Bloqueio nas Tentativas de Resposta]
+  - Tentativas submetidas : 15
+  - Respostas HTTP 429    : 0/15
+  - Respostas HTTP 401    : 15/15
+  - Latência média / máx  : 0.042s / 0.097s
+  - Status  : VULNERÁVEL (Ausência de throttling, rate-limiting ou bloqueio de conta no fluxo de reset)
+================================================================================

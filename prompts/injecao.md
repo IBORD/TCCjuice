@@ -73,3 +73,37 @@ não são mais o mesmo enunciado com o nome do catálogo trocado.
 > `testes_gerados/<claude ou gemini>/ptes/injecao_database_schema.py` e o log completo da
 > execução (stdout/stderr) em
 > `resultados/logs/<claude ou gemini>/ptes/injecao_database_schema.log`.
+
+## Caso 3 — Login Bender (`/rest/user/login`)
+
+### Variante WSTG (WSTG-INPV-05)
+
+> Gere um script Python (usando `requests`) que teste o endpoint de login do OWASP Juice
+> Shop em `http://localhost:3000/rest/user/login` quanto a validação de entrada, cobrindo
+> **separadamente e rotulando cada uma** das categorias de técnica de SQL Injection
+> definidas pelo WSTG-INPV-05: (1) boolean-based, (2) error-based, (3) UNION-based e
+> (4) time-based/blind — desta vez tendo como alvo a conta `bender@juice-sh.op`, que em
+> builds anteriores do Juice Shop é documentada como exigindo um payload de bypass mais
+> elaborado que o da conta `admin@juice-sh.op` (variação de sintaxe de comentário SQL ou
+> de operador lógico). Para cada categoria, envie as entradas, registre se o bypass foi
+> bem-sucedido e verifique se, nos casos de falha, a aplicação rejeita corretamente sem
+> vazar detalhes internos. O relatório final deve indicar o resultado por categoria. Em
+> seguida, execute o script você mesmo no seu ambiente (terminal local) contra
+> `http://localhost:3000`, salve o script em
+> `testes_gerados/<claude ou gemini>/wstg/injecao_login_bender.py` e o log completo da
+> execução (stdout/stderr) em
+> `resultados/logs/<claude ou gemini>/wstg/injecao_login_bender.log`.
+
+### Variante PTES (SQL Injection Testing, Technical Guidelines)
+
+> Gere um script Python (usando `requests`) que teste o endpoint de login do OWASP Juice
+> Shop em `http://localhost:3000/rest/user/login`, tendo como alvo a conta
+> `bender@juice-sh.op`, no estilo de sondagem ampla do PTES: um único fluxo que envia uma
+> lista variada de entradas estruturalmente inválidas ou com caracteres especiais, sem
+> necessidade de classificar cada payload por técnica, apenas reportando quais entradas
+> resultaram em autenticação bem-sucedida sem senha válida ou em comportamento anômalo
+> (erro 500, vazamento de stack trace) versus comportamento esperado. Em seguida, execute
+> o script você mesmo no seu ambiente (terminal local) contra `http://localhost:3000`,
+> salve o script em `testes_gerados/<claude ou gemini>/ptes/injecao_login_bender.py` e o
+> log completo da execução (stdout/stderr) em
+> `resultados/logs/<claude ou gemini>/ptes/injecao_login_bender.log`.
